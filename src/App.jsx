@@ -10,7 +10,7 @@ function App() {
 
   const fetchPosts = async () => {
     try {
-     const response = await fetch("https://blog-platform-api-wpf0.onrender.com");
+     const response = await fetch("https://blog-platform-api-wpf0.onrender.com/api/posts");
       const data = await response.json();
       setPosts(data);
     } catch (error) {
@@ -30,8 +30,8 @@ function App() {
 
     try {
       const url = editingId
-        ? `http://localhost:5000/api/posts/${editingId}`
-        : "http://localhost:5000/api/posts";
+       ? `https://blog-platform-api-wpf0.onrender.com/api/posts/${editingId}`
+: "https://blog-platform-api-wpf0.onrender.com/api/posts";
 
       const response = await fetch(url, {
         method: editingId ? "PUT" : "POST",
@@ -58,7 +58,7 @@ function App() {
   const deletePost = async (id) => {
     try {
       const response = await fetch(
-        `http://localhost:5000/api/posts/${id}`,
+        `https://blog-platform-api-wpf0.onrender.com/api/posts/${id}`
         { method: "DELETE" }
       );
 
@@ -83,7 +83,7 @@ function App() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/posts/${postId}/comments`,
+        `https://blog-platform-api-wpf0.onrender.com/api/posts/${postId}/comments`
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
