@@ -8,13 +8,21 @@ function App() {
   const [comment, setComment] = useState("");
   const [editingId, setEditingId] = useState(null);
 
+  const API = "https://blog-platform-api-wpf0.onrender.com";
+
+  // Fetch all posts
   const fetchPosts = async () => {
     try {
-     const response = await fetch("https://blog-platform-api-wpf0.onrender.com/api/posts");
+      const response = await fetch(`${API}/api/posts`);
+
+      if (!response.ok) {
+        throw new Error("Failed to load posts");
+      }
+
       const data = await response.json();
       setPosts(data);
     } catch (error) {
-      console.log("Failed to load posts", error);
+      console.log("Failed to load posts:", error);
     }
   };
 
@@ -26,29 +34,36 @@ function App() {
   const addPost = async (e) => {
     e.preventDefault();
 
-    if (!title.trim() || !content.trim()) return;
+    if (!title.trim() || !content.trim()) {
+      alert("Please enter title and content");
+      return;
+    }
 
     try {
       const url = editingId
-       ? `https://blog-platform-api-wpf0.onrender.com/api/posts/${editingId}`
-: "https://blog-platform-api-wpf0.onrender.com/api/posts";
+        ? `${API}/api/posts/${editingId}`
+        : `${API}/api/posts`;
 
       const response = await fetch(url, {
         method: editingId ? "PUT" : "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({ title, content }),
       });
 
       if (!response.ok) {
-  const errorText = await response.text();
-  alert("Error: " + response.status + " " + errorText);
-  return;
-}
+        const errorText = await response.text();
+        alert("Error: " + response.status + " " + errorText);
+        return;
+      }
 
       setTitle("");
       setContent("");
       setEditingId(null);
-      fetchPosts();
+
+      await fetchPosts();
+      alert("Post published successfully!");
     } catch (error) {
       alert("Unable to save post. Check backend.");
     }
@@ -58,13 +73,17 @@ function App() {
   const deletePost = async (id) => {
     try {
       const response = await fetch(
-        `https://blog-platform-api-wpf0.onrender.com/api/posts/${id}`
-        { method: "DELETE" }
+        `${API}/api/posts/${id}`,
+        {
+          method: "DELETE",
+        }
       );
 
-      if (!response.ok) throw new Error("Delete failed");
+      if (!response.ok) {
+        throw new Error("Delete failed");
+      }
 
-      fetchPosts();
+      await fetchPosts();
     } catch (error) {
       alert("Unable to delete post.");
     }
@@ -79,22 +98,29 @@ function App() {
 
   // Add comment
   const addComment = async (postId) => {
-    if (!comment.trim()) return;
+    if (!comment.trim()) {
+      alert("Please enter a comment");
+      return;
+    }
 
     try {
       const response = await fetch(
-        `https://blog-platform-api-wpf0.onrender.com/api/posts/${postId}/comments`
+        `${API}/api/posts/${postId}/comments`,
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+          },
           body: JSON.stringify({ comment }),
         }
       );
 
-      if (!response.ok) throw new Error("Comment failed");
+      if (!response.ok) {
+        throw new Error("Comment failed");
+      }
 
       setComment("");
-      fetchPosts();
+      await fetchPosts();
     } catch (error) {
       alert("Unable to add comment.");
     }
@@ -109,12 +135,15 @@ function App() {
 
       <main className="container">
         <h1>Welcome to BlogSpace</h1>
+
         <p className="subtitle">
           Write, share and explore amazing stories.
         </p>
 
         <form className="post-form" onSubmit={addPost}>
-          <h2>{editingId ? "Edit Blog Post" : "Create a Blog Post"}</h2>
+          <h2>
+            {editingId ? "Edit Blog Post" : "Create a Blog Post"}
+          </h2>
 
           <input
             type="text"
@@ -145,11 +174,17 @@ function App() {
                 <h3>{post.title}</h3>
                 <p>{post.content}</p>
 
-                <button type="button" onClick={() => editPost(post)}>
+                <button
+                  type="button"
+                  onClick={() => editPost(post)}
+                >
                   Edit
                 </button>
 
-                <button type="button" onClick={() => deletePost(post.id)}>
+                <button
+                  type="button"
+                  onClick={() => deletePost(post.id)}
+                >
                   Delete
                 </button>
 
